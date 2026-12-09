@@ -14,6 +14,13 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-09
+### Added
+- secp384r1 (P-384) curve, signing and verifying with SHA-384 by default
+
+### Changed
+- A secp384r1 curve registered by the caller now signs and verifies with SHA-384 when no hash is given; pass SHA-256 explicitly to keep the previous default
+
 ## [2.2.1] - 2026-05-05
 ### Fixed
 - top-level gmp_init() running on every autoload, breaking transitive dependents without ext-gmp (#27)

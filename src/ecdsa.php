@@ -9,8 +9,9 @@ use EllipticCurve\Utils\Integer;
 
 class Ecdsa
 {
-    public static function sign($message, $privateKey, $hashfunc="sha256")
+    public static function sign($message, $privateKey, $hashfunc=null)
     {
+        $hashfunc = self::_defaultHash($hashfunc, $privateKey->curve);
         $curve = $privateKey->curve;
         $byteMessage = hash($hashfunc, $message, true);
         $numberMessage = Binary::numberFromByteString($byteMessage, $curve->nBitLength);
@@ -39,8 +40,9 @@ class Ecdsa
         return new Signature($r, $s, $recoveryId);
     }
 
-    public static function verify($message, $signature, $publicKey, $hashfunc="sha256")
+    public static function verify($message, $signature, $publicKey, $hashfunc=null)
     {
+        $hashfunc = self::_defaultHash($hashfunc, $publicKey->curve);
         $byteMessage = hash($hashfunc, $message, true);
         $curve = $publicKey->curve;
         $numberMessage = Binary::numberFromByteString($byteMessage, $curve->nBitLength);
@@ -64,5 +66,15 @@ class Ecdsa
         if ($v->isAtInfinity())
             return false;
         return (Integer::modulo($v->x, $curve->N) == $r);
+    }
+
+    private static function _defaultHash($hashfunc, $curve)
+    {
+        if (!is_null($hashfunc))
+            return $hashfunc;
+        // By value and null-safe: callers may build curves with no OID.
+        if ($curve->oid == array(1, 3, 132, 0, 34))
+            return "sha384";
+        return "sha256";
     }
 }

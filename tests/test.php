@@ -39,5 +39,6 @@ include_once("testOpenSSL.php");
 include_once("testRandom.php");
 include_once("testCompPubKey.php");
 include_once("testSecurity.php");
+include_once("testP384.php");
 
 \Test\printResults();
