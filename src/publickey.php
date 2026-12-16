@@ -79,7 +79,9 @@ class PublicKey
     static function fromDer($string)
     {
         $hexadecimal = Binary::hexFromByteString($string);
-        list($curveData, $pointString) = Der::parse($hexadecimal)[0];
+        list($curveData, $pointString) = Der::parseSequence($hexadecimal, 2);
+        if (!is_array($curveData) || count($curveData) != 2)
+            throw new Exception("malformed public key: expected the key and curve object identifiers");
         list($publicKeyOid, $curveOid) = $curveData;
         if ($publicKeyOid != self::$ecdsaPublicKeyOid) {
             throw new Exception(sprintf("The Public Key Object Identifier (OID) should be %s, but %s was found instead.",
@@ -97,6 +99,9 @@ class PublicKey
         if ((strlen($string) > 2 * $baseLength) and (substr($string, 0, 4) == "0004")) {
             $string = substr($string, 4);
         }
+
+        if (strlen($string) != 2 * $baseLength || !preg_match('/^[0-9a-fA-F]+$/', $string))
+            throw new Exception(sprintf("Public key string of %d characters is not valid for curve %s, which needs %d hexadecimal digits", strlen($string), $curve->name, 2 * $baseLength));
 
         $xs = substr($string, 0, $baseLength);
         $ys = substr($string, $baseLength);

@@ -62,7 +62,9 @@ class Signature
 
     static function _fromString($string, $recoveryId=null)
     {
-        list($r, $s) = Der::parse($string)[0];
+        list($r, $s) = Der::parseSequence($string, 2);
+        if (!($r instanceof \GMP) || !($s instanceof \GMP))
+            throw new \Exception("malformed signature: r and s must be integers");
         return new Signature($r, $s, $recoveryId);
     }
 }
