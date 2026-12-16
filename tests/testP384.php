@@ -196,6 +196,38 @@ class TestP384 extends TestCase
         }
     }
 
+    // Malformed P-384 input is refused with an exception, never accepted or turned into a PHP error.
+    public function testMalformedInput()
+    {
+        $signatureDer = $this->signatureFile("p384SignatureDer.txt");
+        $privateDer = $this->privateKey->toDer();
+        $publicDer = $this->publicKey->toDer();
+        $cases = array(
+            "empty signature" => function () { Signature::fromDer(""); },
+            "truncated signature" => function () use ($signatureDer) { Signature::fromDer(substr($signatureDer, 0, 60)); },
+            "signature with a trailing byte" => function () use ($signatureDer) { Signature::fromDer($signatureDer . "\x00"); },
+            "signature that is not base64" => function () { Signature::fromBase64("not base64 !!"); },
+            "truncated private key DER" => function () use ($privateDer) { PrivateKey::fromDer(substr($privateDer, 0, 100)); },
+            "private key PEM without its body" => function () { PrivateKey::fromPem("-----BEGIN EC PRIVATE KEY-----\n-----END EC PRIVATE KEY-----\n"); },
+            "truncated public key DER" => function () use ($publicDer) { PublicKey::fromDer(substr($publicDer, 0, 80)); },
+            "public key string of the wrong width" => function () { PublicKey::fromString(str_repeat("ab", 47), CurveFp::$supportedCurves["secp384r1"]); },
+        );
+        foreach ($cases as $name => $case) {
+            echo "\n      " . $name . ":";
+            \Test\assertThrows(function () use ($case) {
+                try {
+                    $case();
+                } catch (\Error $error) {
+                    // A PHP error is a crash for the caller; report it as a failed case, not a refusal.
+                    echo "\n      FAIL: PHP error " . get_class($error) . ": " . $error->getMessage();
+                    global $currentTestFailed;
+                    $currentTestFailed = true;
+                    throw new \Exception("php error");
+                }
+            });
+        }
+    }
+
     // S15
     public function testExistingCurvesKeepSha256Default()
     {
