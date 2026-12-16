@@ -41,21 +41,18 @@ class TestP384 extends TestCase
         return File::read("tests/" . $name, "rb");
     }
 
-    // S1
     public function testOpenSslSignatureDefaultHash()
     {
         $signature = Signature::fromDer($this->signatureFile("p384SignatureDer.txt"));
         \Test\assertTrue(Ecdsa::verify($this->message, $signature, $this->publicKey));
     }
 
-    // S2
     public function testOpenSslSha512Signature()
     {
         $signature = Signature::fromDer($this->signatureFile("p384Sha512SignatureDer.txt"));
         \Test\assertTrue(Ecdsa::verify($this->message, $signature, $this->publicKey, "sha512"));
     }
 
-    // S3
     public function testPrivateKeyPem()
     {
         $der = $this->privateKey->toDer();
@@ -67,7 +64,6 @@ class TestP384 extends TestCase
         \Test\assertTrue($again->secret == $this->privateKey->secret);
     }
 
-    // S4
     public function testDerivedPublicKey()
     {
         $derived = $this->privateKey->publicKey();
@@ -75,7 +71,6 @@ class TestP384 extends TestCase
         \Test\assertTrue($derived->point->y == $this->publicKey->point->y);
     }
 
-    // S5
     public function testRoundTrip()
     {
         $signature = Ecdsa::sign($this->message, $this->privateKey);
@@ -84,7 +79,6 @@ class TestP384 extends TestCase
         \Test\assertTrue($signature->s <= gmp_div_q($this->curve->N, 2));
     }
 
-    // S6
     public function testDefaultIsSha384()
     {
         $signature = Ecdsa::sign($this->message, $this->privateKey);
@@ -92,14 +86,12 @@ class TestP384 extends TestCase
         \Test\assertFalse(Ecdsa::verify($this->message, $signature, $this->publicKey, "sha256"));
     }
 
-    // S7
     public function testExplicitSha256()
     {
         $signature = Ecdsa::sign($this->message, $this->privateKey, "sha256");
         \Test\assertTrue(Ecdsa::verify($this->message, $signature, $this->publicKey, "sha256"));
     }
 
-    // S8
     public function testRfc6979A26()
     {
         $privateKey = new PrivateKey($this->curve, gmp_init("0x6B9D3DAD2E1B8C1C05B19875B6659F4DE23C3B667BF297BA9AA47740787137D896D5724E4C70A825F872C9EA60D2EDF5"));
@@ -124,7 +116,6 @@ class TestP384 extends TestCase
         }
     }
 
-    // S9
     public function testCompressedKey()
     {
         $recovered = PublicKey::fromCompressed($this->publicKey->toCompressed(), $this->curve);
@@ -132,7 +123,6 @@ class TestP384 extends TestCase
         \Test\assertTrue($recovered->point->y == $this->publicKey->point->y);
     }
 
-    // S10
     public function testCrossCurveVerifyReturnsFalse()
     {
         $p384Signature = Signature::fromDer($this->signatureFile("p384SignatureDer.txt"));
@@ -146,7 +136,6 @@ class TestP384 extends TestCase
         \Test\assertFalse(Ecdsa::verify($this->message, $p256Signature, $this->publicKey));
     }
 
-    // S11
     public function testOutOfRange()
     {
         $n = $this->curve->N;
@@ -158,7 +147,6 @@ class TestP384 extends TestCase
         \Test\assertFalse(Ecdsa::verify($this->message, new Signature($one, $n), $this->publicKey));
     }
 
-    // S12
     public function testInvalidPoints()
     {
         $curve = $this->curve;
@@ -184,7 +172,6 @@ class TestP384 extends TestCase
         }, "is not valid for curve");
     }
 
-    // S13
     public function testDerLengthClasses()
     {
         $names = array("p384SignatureDer.txt", "p384SignatureDer101.txt", "p384SignatureDer102.txt", "p384SignatureDer103.txt");
@@ -228,7 +215,6 @@ class TestP384 extends TestCase
         }
     }
 
-    // S15
     public function testExistingCurvesKeepSha256Default()
     {
         foreach (array("secp256k1", "prime256v1") as $name) {
@@ -239,7 +225,6 @@ class TestP384 extends TestCase
         }
     }
 
-    // S16
     public function testNonceAndKeyWidth()
     {
         $curve = $this->curve;
@@ -263,7 +248,6 @@ class TestP384 extends TestCase
         \Test\assertTrue($wideKey, "no generated secret wider than 256 bits");
     }
 
-    // S17
     public function testHedged()
     {
         $first = Ecdsa::sign($this->message, $this->privateKey);
@@ -271,7 +255,6 @@ class TestP384 extends TestCase
         \Test\assertTrue($first->r != $second->r or $first->s != $second->s);
     }
 
-    // S18
     public function testLookup()
     {
         $curve = CurveFp::getByOid(array(1, 3, 132, 0, 34));
@@ -280,7 +263,6 @@ class TestP384 extends TestCase
         \Test\assertTrue($curve === CurveFp::$supportedCurves["secp384r1"]);
     }
 
-    // S19
     public function testPrime256v1()
     {
         $privateKey = PrivateKey::fromPem(File::read("tests/p256PrivateKey.pem"));
@@ -296,7 +278,6 @@ class TestP384 extends TestCase
         \Test\assertTrue(Ecdsa::verify($this->message, Ecdsa::sign($this->message, $fresh), $fresh->publicKey()));
     }
 
-    // S20a
     public function testFreshCurveWithSecp384r1OidDefaultsToSha384()
     {
         $builtIn = $this->curve;
@@ -318,7 +299,6 @@ class TestP384 extends TestCase
         \Test\assertTrue(Ecdsa::verify($this->message, $signature, $privateKey->publicKey()));
     }
 
-    // S20b
     public function testCurveWithoutOidKeepsSha256()
     {
         $k1 = CurveFp::$supportedCurves["secp256k1"];

@@ -73,7 +73,7 @@ class Ecdsa
         if (!is_null($hashfunc))
             return $hashfunc;
         // By value and null-safe: callers may build curves with no OID.
-        if ($curve->oid == array(1, 3, 132, 0, 34))
+        if ($curve->oid == CurveFp::SECP384R1_OID)
             return "sha384";
         return "sha256";
     }
