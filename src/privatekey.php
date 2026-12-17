@@ -69,7 +69,7 @@ class PrivateKey
     static function fromDer($string)
     {
         $hexadecimal = Binary::hexFromByteString($string);
-        list($privateKeyFlag, $secretHex, $curveData, $publicKeyString) = Der::parse($hexadecimal)[0];
+        list($privateKeyFlag, $secretHex, $curveData, $publicKeyString) = Der::parseSequence($hexadecimal, 4);
 
         if ($privateKeyFlag != 1) {
             throw new Exception(sprintf("Private keys should start with a '1' flag, but a '%s' was found instead", $privateKeyFlag));

@@ -26,6 +26,18 @@ class Der
         return "{$tag}{$size}{$value}";
     }
     
+    /**
+     * Parses DER holding exactly one SEQUENCE of exactly $count elements, and returns those elements.
+     * Anything else (empty input, trailing bytes, another shape) is refused with an exception.
+     */
+    public static function parseSequence($hexadecimal, $count)
+    {
+        $parsed = Der::parse($hexadecimal);
+        if (count($parsed) != 1 || !is_array($parsed[0]) || count($parsed[0]) != $count)
+            throw new Exception(sprintf("malformed DER: expected one sequence of %d elements", $count));
+        return $parsed[0];
+    }
+
     public static function parse($hexadecimal)
     {
         if (strlen($hexadecimal) == 0)
@@ -71,6 +83,8 @@ class Der
     private static function readLengthBytes($hexadecimal)
     {
         $lengthBytes = 2;
+        if (strlen($hexadecimal) < $lengthBytes)
+            throw new Exception("missing bytes in DER parse");
         $lengthIndicator = Binary::intFromHex(substr($hexadecimal, 0, $lengthBytes));
         $isShortForm = ($lengthIndicator < 128);  // checks if first bit of byte is 1 (a.k.a short-form)
         if ($isShortForm) {
@@ -82,6 +96,8 @@ class Der
         if ($lengthLength == 0)
             throw new Exception("indefinite length encoding located in DER");
         $lengthBytes += 2 * $lengthLength;
+        if (strlen($hexadecimal) < $lengthBytes)
+            throw new Exception("missing bytes in DER parse");
         $length = Binary::intFromHex(substr($hexadecimal, 2, gmp_intval($lengthBytes - 2))) * 2;
         return [gmp_intval($length), gmp_intval($lengthBytes)];
     }
@@ -174,6 +190,8 @@ class Parser
 
     public static function parseInteger($hexadecimal)
     {
+        if (strlen($hexadecimal) == 0)
+            throw new Exception("empty integer in DER");
         $integer = Binary::intFromHex($hexadecimal);
         $bits = Binary::bitsFromHex($hexadecimal[0]);
         if ($bits[0] == "0") {
